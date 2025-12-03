@@ -1,0 +1,12 @@
+{
+  "name": "puzzle-game",
+  "version": "1.0.0",
+  "description": "一个交互式拼图游戏",
+  "scripts": {
+    "dev": "python3 -m http.server 48135",
+    "build": "mkdir -p build && cp index.html build/ && cp -r assets build/ 2>/dev/null || true"
+  },
+  "keywords": ["puzzle", "game", "interactive"],
+  "author": "",
+  "license": "MIT"
+}
