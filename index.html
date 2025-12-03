@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼图游戏</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        select, input[type="file"], button {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        select:hover, input[type="file"]:hover, button:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .pieces-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .pieces-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .puzzle-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .original-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .original-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .puzzle-board {
+            display: grid;
+            gap: 2px;
+            background: #333;
+            padding: 2px;
+            border-radius: 8px;
+            width: fit-content;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .puzzle-piece {
+            background-size: cover;
+            cursor: move;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .puzzle-piece.dragging {
+            opacity: 0.7;
+            transform: scale(1.1);
+            z-index: 1000;
+        }
+
+        .puzzle-piece.correct {
+            cursor: default;
+        }
+
+        .win-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .win-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .win-message p {
+            font-size: 1.2rem;
+        }
+
+        .leaderboard {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .leaderboard table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .leaderboard th, .leaderboard td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .leaderboard th {
+            background: #667eea;
+            color: white;
+            font-weight: 700;
+        }
+
+        .leaderboard tr:hover {
+            background: #f5f5f5;
+        }
+
+        .time-display {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 1200px) {
+            .game-area {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .pieces-section {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .control-group {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .controls {
+                padding: 15px;
+            }
+
+            .puzzle-section {
+                padding: 15px;
+            }
+
+            .leaderboard {
+                padding: 15px;
+            }
+
+            .leaderboard th, .leaderboard td {
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 拼图游戏</h1>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="control-item">
+                    <label for="level">难度选择:</label>
+                    <select id="level">
+                        <option value="3">简单 (3x3)</option>
+                        <option value="4" selected>中等 (4x4)</option>
+                        <option value="5">困难 (5x5)</option>
+                    </select>
+                </div>
+
+                <div class="control-item">
+                    <label for="imageUpload">选择图片:</label>
+                    <input type="file" id="imageUpload" accept="image/*">
+                </div>
+
+                <div class="control-item">
+                    <label>操作:</label>
+                    <button id="restartBtn">重新开始</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="puzzle-section">
+                <h2 class="section-title">原图</h2>
+                <div class="original-image" id="originalImage"></div>
+            </div>
+
+            <div class="puzzle-section">
+                <h2 class="section-title">拼图板</h2>
+                <div class="puzzle-board" id="puzzleBoard"></div>
+                <div class="time-display" id="timeDisplay">00:00</div>
+                <div id="winMessage"></div>
+            </div>
+
+            <div class="pieces-section">
+                <h2 class="section-title">碎片区</h2>
+                <div class="pieces-container" id="piecesContainer"></div>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h2 class="section-title">🏆 排行榜</h2>
+            <table id="leaderboardTable">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>难度</th>
+                        <th>时间</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        class PuzzleGame {
+            constructor() {
+                this.level = 4;
+                this.image = null;
+                this.pieces = [];
+                this.correctPieces = 0;
+                this.startTime = null;
+                this.timerInterval = null;
+                this.boardSize = 400;
+
+                this.initEventListeners();
+                this.loadLeaderboard();
+            }
+
+            initEventListeners() {
+                document.getElementById('level').addEventListener('change', (e) => {
+                    this.level = parseInt(e.target.value);
+                    if (this.image) {
+                        this.initGame();
+                    }
+                });
+
+                document.getElementById('imageUpload').addEventListener('change', (e) => {
+                    if (e.target.files && e.target.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            const img = new Image();
+                            img.onload = () => {
+                                this.image = img;
+                                this.initGame();
+                            };
+                            img.src = event.target.result;
+                        };
+                        reader.readAsDataURL(e.target.files[0]);
+                    }
+                });
+
+                document.getElementById('restartBtn').addEventListener('click', () => {
+                    if (this.image) {
+                        this.initGame();
+                    }
+                });
+            }
+
+            initGame() {
+                this.correctPieces = 0;
+                this.startTime = Date.now();
+                this.startTimer();
+
+                this.displayOriginalImage();
+                this.createPuzzlePieces();
+                this.renderPuzzleBoard();
+                this.renderPiecesContainer();
+
+                document.getElementById('winMessage').innerHTML = '';
+            }
+
+            displayOriginalImage() {
+                const container = document.getElementById('originalImage');
+                container.innerHTML = '';
+
+                const img = document.createElement('img');
+                img.src = this.image.src;
+
+                const maxWidth = container.offsetWidth - 40;
+                const maxHeight = 300;
+                let width = this.image.width;
+                let height = this.image.height;
+
+                const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+                width *= ratio;
+                height *= ratio;
+
+                img.width = width;
+                img.height = height;
+
+                container.appendChild(img);
+            }
+
+            createPuzzlePieces() {
+                this.pieces = [];
+                const pieceSize = this.boardSize / this.level;
+
+                for (let row = 0; row < this.level; row++) {
+                    for (let col = 0; col < this.level; col++) {
+                        this.pieces.push({
+                            row, 
+                            col, 
+                            correctRow: row, 
+                            correctCol: col,
+                            isCorrect: false,
+                            isOnBoard: false,
+                            boardIndex: null
+                        });
+                    }
+                }
+
+                this.shufflePieces();
+            }
+
+            shufflePieces() {
+                for (let i = this.pieces.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.pieces[i], this.pieces[j]] = [this.pieces[j], this.pieces[i]];
+                }
+
+                this.pieces.forEach((piece, index) => {
+                    piece.row = Math.floor(index / this.level);
+                    piece.col = index % this.level;
+                });
+            }
+
+            renderPuzzleBoard() {
+                const board = document.getElementById('puzzleBoard');
+                board.innerHTML = '';
+                board.style.gridTemplateColumns = `repeat(${this.level}, 1fr)`;
+                board.style.gridTemplateRows = `repeat(${this.level}, 1fr)`;
+                board.style.width = `${this.boardSize}px`;
+                board.style.height = `${this.boardSize}px`;
+
+                const pieceSize = this.boardSize / this.level;
+
+                // 创建空的拼图板
+                for (let row = 0; row < this.level; row++) {
+                    for (let col = 0; col < this.level; col++) {
+                        const emptyDiv = document.createElement('div');
+                        emptyDiv.style.width = `${pieceSize}px`;
+                        emptyDiv.style.height = `${pieceSize}px`;
+                        emptyDiv.style.background = '#f0f0f0';
+                        emptyDiv.style.borderRadius = '4px';
+                        emptyDiv.style.border = '2px dashed #ccc';
+                        board.appendChild(emptyDiv);
+                    }
+                }
+
+                // 放置已经在拼图板上的碎片
+                this.pieces.forEach((piece, index) => {
+                    if (piece.isOnBoard && piece.boardIndex !== null) {
+                        const div = document.createElement('div');
+                        div.className = 'puzzle-piece';
+                        div.style.width = `${pieceSize}px`;
+                        div.style.height = `${pieceSize}px`;
+                        div.style.backgroundImage = `url(${this.image.src})`;
+                        div.style.backgroundPosition = `-${piece.correctCol * pieceSize}px -${piece.correctRow * pieceSize}px`;
+                        div.style.backgroundSize = `${this.boardSize}px ${this.boardSize}px`;
+                        div.style.position = 'absolute';
+                        div.style.left = `${(piece.col) * pieceSize}px`;
+                        div.style.top = `${(piece.row) * pieceSize}px`;
+
+                        div.dataset.index = index;
+
+                        this.setupDragOnBoard(div);
+
+                        board.appendChild(div);
+                    }
+                });
+            }
+
+        renderPiecesContainer() {
+            const container = document.getElementById('piecesContainer');
+            container.innerHTML = '';
+
+            const pieceSize = 80;
+
+            this.pieces.forEach((piece, index) => {
+                if (!piece.isOnBoard) {
+                    const div = document.createElement('div');
+                    div.className = 'puzzle-piece';
+                    div.style.width = `${pieceSize}px`;
+                    div.style.height = `${pieceSize}px`;
+                    div.style.backgroundImage = `url(${this.image.src})`;
+                    div.style.backgroundPosition = `-${piece.correctCol * (this.boardSize / this.level)}px -${piece.correctRow * (this.boardSize / this.level)}px`;
+                    div.style.backgroundSize = `${this.boardSize}px ${this.boardSize}px`;
+
+                    div.dataset.index = index;
+
+                    this.setupDragFromContainer(div);
+
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        setupDragFromContainer(element) {
+            let draggedElement = null;
+
+            element.addEventListener('mousedown', (e) => {
+                draggedElement = element;
+                draggedElement.classList.add('dragging');
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!draggedElement) return;
+
+                draggedElement.style.position = 'fixed';
+                draggedElement.style.left = `${e.clientX - draggedElement.offsetWidth / 2}px`;
+                draggedElement.style.top = `${e.clientY - draggedElement.offsetHeight / 2}px`;
+                draggedElement.style.zIndex = '1000';
+            });
+
+            document.addEventListener('mouseup', (e) => {
+                if (!draggedElement) return;
+
+                const boardRect = document.getElementById('puzzleBoard').getBoundingClientRect();
+                const x = e.clientX - boardRect.left;
+                const y = e.clientY - boardRect.top;
+
+                if (x >= 0 && x <= this.boardSize && y >= 0 && y <= this.boardSize) {
+                    const pieceSize = this.boardSize / this.level;
+                    const targetCol = Math.floor(x / pieceSize);
+                    const targetRow = Math.floor(y / pieceSize);
+
+                    const draggedIndex = parseInt(draggedElement.dataset.index);
+                    const targetIndex = targetRow * this.level + targetCol;
+
+                    // 检查目标位置是否为空
+                    let isTargetEmpty = true;
+                    for (let i = 0; i < this.pieces.length; i++) {
+                        if (this.pieces[i].isOnBoard && this.pieces[i].boardIndex === targetIndex) {
+                            isTargetEmpty = false;
+                            break;
+                        }
+                    }
+
+                    if (isTargetEmpty) {
+                        // 将碎片从容器移到拼图板
+                        this.pieces[draggedIndex].isOnBoard = true;
+                        this.pieces[draggedIndex].boardIndex = targetIndex;
+                        this.pieces[draggedIndex].row = targetRow;
+                        this.pieces[draggedIndex].col = targetCol;
+
+                        this.renderPuzzleBoard();
+                        this.renderPiecesContainer();
+                        this.checkWinCondition();
+                    }
+                }
+
+                draggedElement.classList.remove('dragging');
+                draggedElement.style.position = '';
+                draggedElement.style.left = '';
+                draggedElement.style.top = '';
+                draggedElement.style.zIndex = '';
+                draggedElement = null;
+            });
+        }
+
+        setupDragOnBoard(element) {
+            let draggedElement = null;
+
+            element.addEventListener('mousedown', (e) => {
+                const piece = this.pieces[parseInt(element.dataset.index)];
+
+                draggedElement = element;
+                draggedElement.classList.add('dragging');
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!draggedElement) return;
+
+                draggedElement.style.position = 'fixed';
+                draggedElement.style.left = `${e.clientX - draggedElement.offsetWidth / 2}px`;
+                draggedElement.style.top = `${e.clientY - draggedElement.offsetHeight / 2}px`;
+                draggedElement.style.zIndex = '1000';
+            });
+
+            document.addEventListener('mouseup', (e) => {
+                if (!draggedElement) return;
+
+                const boardRect = document.getElementById('puzzleBoard').getBoundingClientRect();
+                const x = e.clientX - boardRect.left;
+                const y = e.clientY - boardRect.top;
+
+                // 检查是否拖到了碎片区
+                const containerRect = document.getElementById('piecesContainer').getBoundingClientRect();
+                const containerX = e.clientX - containerRect.left;
+                const containerY = e.clientY - containerRect.top;
+
+                if (containerX >= 0 && containerX <= containerRect.width && containerY >= 0 && containerY <= containerRect.height) {
+                    // 将碎片从拼图板移到容器
+                    const draggedIndex = parseInt(draggedElement.dataset.index);
+                    this.pieces[draggedIndex].isOnBoard = false;
+                    this.pieces[draggedIndex].boardIndex = null;
+
+                    this.renderPuzzleBoard();
+                    this.renderPiecesContainer();
+                } else if (x >= 0 && x <= this.boardSize && y >= 0 && y <= this.boardSize) {
+                    // 将碎片拖到拼图板的另一个位置
+                    const pieceSize = this.boardSize / this.level;
+                    const targetCol = Math.floor(x / pieceSize);
+                    const targetRow = Math.floor(y / pieceSize);
+
+                    const draggedIndex = parseInt(draggedElement.dataset.index);
+                    const originalTargetIndex = this.pieces[draggedIndex].boardIndex;
+                    const targetIndex = targetRow * this.level + targetCol;
+
+                    if (originalTargetIndex !== targetIndex) {
+                        // 检查目标位置是否有其他碎片
+                        let targetPieceIndex = -1;
+                        for (let i = 0; i < this.pieces.length; i++) {
+                            if (this.pieces[i].isOnBoard && this.pieces[i].boardIndex === targetIndex) {
+                                targetPieceIndex = i;
+                                break;
+                            }
+                        }
+
+                        if (targetPieceIndex !== -1) {
+                            // 交换两个碎片的位置
+                            this.pieces[targetPieceIndex].boardIndex = originalTargetIndex;
+                            const originalRow = Math.floor(originalTargetIndex / this.level);
+                            const originalCol = originalTargetIndex % this.level;
+                            this.pieces[targetPieceIndex].row = originalRow;
+                            this.pieces[targetPieceIndex].col = originalCol;
+                        }
+
+                        // 更新拖动的碎片的位置
+                        this.pieces[draggedIndex].boardIndex = targetIndex;
+                        this.pieces[draggedIndex].row = targetRow;
+                        this.pieces[draggedIndex].col = targetCol;
+
+                        this.renderPuzzleBoard();
+                        this.checkWinCondition();
+                    }
+                }
+
+                draggedElement.classList.remove('dragging');
+                draggedElement.style.position = '';
+                draggedElement.style.left = '';
+                draggedElement.style.top = '';
+                draggedElement.style.zIndex = '';
+                draggedElement = null;
+            });
+        }
+
+
+
+            startTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                }
+
+                this.timerInterval = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                    const minutes = Math.floor(elapsed / 60);
+                    const seconds = elapsed % 60;
+                    document.getElementById('timeDisplay').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }, 100);
+            }
+
+            checkWinCondition() {
+                let correct = 0;
+                this.pieces.forEach((piece) => {
+                    if (piece.isOnBoard) {
+                        const expectedRow = Math.floor(piece.boardIndex / this.level);
+                        const expectedCol = piece.boardIndex % this.level;
+                        if (piece.correctRow === expectedRow && piece.correctCol === expectedCol) {
+                            piece.isCorrect = true;
+                            correct++;
+                        } else {
+                            piece.isCorrect = false;
+                        }
+                    } else {
+                        piece.isCorrect = false;
+                    }
+                });
+
+                this.correctPieces = correct;
+
+                if (correct === this.pieces.length) {
+                    this.gameWon();
+                }
+            }
+
+            gameWon() {
+                clearInterval(this.timerInterval);
+                const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                const winMsg = document.getElementById('winMessage');
+                winMsg.innerHTML = `
+                    <div class="win-message">
+                        <h3>🎉 恭喜完成!</h3>
+                        <p>用时: ${timeStr}</p>
+                    </div>
+                `;
+
+                this.addToLeaderboard(timeStr);
+            }
+
+            addToLeaderboard(time) {
+                const leaderboard = this.getLeaderboard();
+                const levelNames = { 3: '简单', 4: '中等', 5: '困难' };
+
+                leaderboard.push({ 
+                    level: this.level, 
+                    levelName: levelNames[this.level], 
+                    time: time,
+                    seconds: this.timeToSeconds(time)
+                });
+
+                leaderboard.sort((a, b) => a.seconds - b.seconds);
+
+                if (leaderboard.length > 10) {
+                    leaderboard.pop();
+                }
+
+                localStorage.setItem('puzzleLeaderboard', JSON.stringify(leaderboard));
+                this.loadLeaderboard();
+            }
+
+            getLeaderboard() {
+                const data = localStorage.getItem('puzzleLeaderboard');
+                return data ? JSON.parse(data) : [];
+            }
+
+            timeToSeconds(timeStr) {
+                const [minutes, seconds] = timeStr.split(':').map(Number);
+                return minutes * 60 + seconds;
+            }
+
+            loadLeaderboard() {
+                const leaderboard = this.getLeaderboard();
+                const tbody = document.getElementById('leaderboardBody');
+                tbody.innerHTML = '';
+
+                leaderboard.forEach((entry, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${entry.levelName}</td>
+                        <td>${entry.time}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                if (leaderboard.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td colspan="3">暂无记录，快来挑战吧!</td>
+                    `;
+                    tbody.appendChild(row);
+                }
+            }
+        }
+
+        const game = new PuzzleGame();
+    </script>
+</body>
+</html>
