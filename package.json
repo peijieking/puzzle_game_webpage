@@ -1,0 +1,25 @@
+{
+  "name": "puzzle_game_webpage",
+  "version": "1.0.0",
+  "description": "一个功能完整、界面美观的拼图游戏网页应用，支持多种难度选择和本地排行榜功能。",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peijieking/puzzle_game_webpage.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/peijieking/puzzle_game_webpage/issues"
+  },
+  "homepage": "https://github.com/peijieking/puzzle_game_webpage#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "serve": "^14.2.5"
+  }
+}
